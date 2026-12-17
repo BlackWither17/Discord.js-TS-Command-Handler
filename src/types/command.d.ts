@@ -1,6 +1,7 @@
 import type {
     ApplicationCommandOptionData,
     ApplicationIntegrationType,
+    ButtonInteraction,
     ChannelType,
     ChatInputCommandInteraction,
     Client,
@@ -54,4 +55,16 @@ export interface RegisteredCommand {
     example?: string;
     options?: readonly CommandOption[];
     privateGuildOnly: boolean;
+}
+
+/**
+ * A button handler. `id` matches the button's customId, or the part before the first ":"
+ * so dynamic ids like "confirm:123" reach the "confirm" button.
+ */
+export interface Button {
+    id: string;
+    cooldown?: number; // in ms
+    memberPerms?: PermissionResolvable[];
+    botPerms?: PermissionResolvable[];
+    execute: (client: Client, interaction: ButtonInteraction) => Promise<void> | void;
 }

@@ -26,6 +26,7 @@ client.messageCommands = new Collection();
 client.aliases = new Collection();
 client.commands = new Collection();
 client.registeredCommands = new Collection();
+client.buttons = new Collection();
 client.prefix = process.env.PREFIX || "!";
 
 export default client;
