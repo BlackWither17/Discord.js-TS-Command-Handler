@@ -21,7 +21,7 @@ import logger from "../shared/logger.js";
 import type { Command, CommandOption } from "../types/command.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const commandsDir = path.join(__dirname, "..", "publicSlashCommands");
+const commandsDir = path.join(__dirname, "..", "commands");
 
 // Discord's REST API expects snake_case keys; command files use discord.js-style camelCase.
 // `example` is dropped here since it is only for the help output.
