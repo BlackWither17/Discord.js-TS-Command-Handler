@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait before picking up fresh releases, so broken or malicious ones can be pulled first.
+    # Security updates ignore this.
+    cooldown:
+      default-days: 7
+    # One PR for all minor and patch updates, major updates get their own PR.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint only supports TypeScript below 6.1.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]

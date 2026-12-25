@@ -42,3 +42,33 @@ jobs:
       - name: Check types
         if: ${{ !cancelled() }}
         run: npm run typecheck
+
+  # Merges Dependabot's minor and patch updates once the checks above pass. Major updates stay open for review.
+  merge-dependabot:
+    name: Merge Dependabot update
+    needs: lint
+    # Checking the actor too skips the merge if someone else pushed to the Dependabot branch.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Read update type
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Merge
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
+          contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.metadata.outputs.update-type)
+        run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
