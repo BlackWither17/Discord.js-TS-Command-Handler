@@ -4,7 +4,7 @@ import {
     ContainerBuilder,
     InteractionContextType,
     MessageFlags,
-    TextDisplayBuilder
+    TextDisplayBuilder,
 } from "discord.js";
 
 const command: Command = {
@@ -15,15 +15,15 @@ const command: Command = {
     integrationTypes: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
     contexts: [InteractionContextType.Guild, InteractionContextType.PrivateChannel, InteractionContextType.BotDM],
     execute: async (client, interaction) => {
-        const commandsText = client.registeredCommands.map(cmd => `</${cmd.name}:${cmd.id}>\n> ${cmd.description}`).join("\n\n");
+        const commandsText = client.registeredCommands
+            .map((cmd) => `</${cmd.name}:${cmd.id}>\n> ${cmd.description}`)
+            .join("\n\n");
 
-        const container = new ContainerBuilder()
-            .addTextDisplayComponents([
-                new TextDisplayBuilder()
-                    .setContent(`**__COMMAND OVERVIEW__**\n\n${commandsText}`)
-            ]);
+        const container = new ContainerBuilder().addTextDisplayComponents([
+            new TextDisplayBuilder().setContent(`**__COMMAND OVERVIEW__**\n\n${commandsText}`),
+        ]);
 
-        await interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 })
+        await interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },
 };
 

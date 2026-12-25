@@ -14,6 +14,7 @@ import {
 } from "discord.js";
 import type {
     Client,
+    LocalizationMap,
     RESTPostAPIChatInputApplicationCommandsJSONBody,
     RESTPutAPIApplicationCommandsResult,
 } from "discord.js";
@@ -22,6 +23,8 @@ import type { Command, CommandOption } from "../types/command.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const commandsDir = path.join(__dirname, "..", "commands");
+
+type ApiChoiceInput = { name: string; value: string | number; nameLocalizations?: LocalizationMap };
 
 // Discord's REST API expects snake_case keys; command files use discord.js-style camelCase.
 // `example` is dropped here since it is only for the help output.
@@ -33,17 +36,9 @@ const toApiOptions = (options: readonly CommandOption[]): unknown[] =>
             example: _example,
             options: nested,
             ...rest
-        } = option as CommandOption & Record<string, any>;
+        } = option as CommandOption & { choices?: readonly ApiChoiceInput[] } & Record<string, unknown>;
 
-        const {
-            channelTypes,
-            minValue,
-            maxValue,
-            minLength,
-            maxLength,
-            choices,
-            ...other
-        } = rest;
+        const { channelTypes, minValue, maxValue, minLength, maxLength, choices, ...other } = rest;
 
         return {
             ...other,
@@ -54,7 +49,7 @@ const toApiOptions = (options: readonly CommandOption[]): unknown[] =>
             max_value: maxValue,
             min_length: minLength,
             max_length: maxLength,
-            choices: choices?.map(({ nameLocalizations: nl, ...choice }: any) => ({
+            choices: choices?.map(({ nameLocalizations: nl, ...choice }) => ({
                 ...choice,
                 name_localizations: nl,
             })),
@@ -103,22 +98,18 @@ export default async (client: Client) => {
     const privateBody: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
     const loaded = new Map<string, Loaded>();
 
-    const categories = fs
-        .readdirSync(commandsDir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory());
+    const categories = fs.readdirSync(commandsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
 
     for (const category of categories) {
         const categoryDir = path.join(commandsDir, category.name);
-        const files = fs
-            .readdirSync(categoryDir)
-            .filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith(".d.ts"));
+        const files = fs.readdirSync(categoryDir).filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith(".d.ts"));
 
         for (const file of files) {
             const fileName = path.parse(file).name;
             try {
-                const { default: command } = (await import(
-                    pathToFileURL(path.join(categoryDir, file)).href
-                )) as { default?: Command };
+                const { default: command } = (await import(pathToFileURL(path.join(categoryDir, file)).href)) as {
+                    default?: Command;
+                };
 
                 if (!command?.name || typeof command.execute !== "function") {
                     table.addRow(category.name, fileName, "-", "⛔");

@@ -15,22 +15,18 @@ export default async (client: Client) => {
         .setHeading("Category", "Command", "Stat")
         .setAlign(2, AlignmentEnum.CENTER);
 
-    const categories = fs
-        .readdirSync(commandsDir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory());
+    const categories = fs.readdirSync(commandsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
 
     for (const category of categories) {
         const categoryDir = path.join(commandsDir, category.name);
-        const files = fs
-            .readdirSync(categoryDir)
-            .filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith(".d.ts"));
+        const files = fs.readdirSync(categoryDir).filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith(".d.ts"));
 
         for (const file of files) {
             const fileName = path.parse(file).name;
             try {
-                const { default: command } = (await import(
-                    pathToFileURL(path.join(categoryDir, file)).href
-                    )) as { default?: MessageCommand };
+                const { default: command } = (await import(pathToFileURL(path.join(categoryDir, file)).href)) as {
+                    default?: MessageCommand;
+                };
 
                 if (!command?.name || typeof command.execute !== "function") {
                     table.addRow(category.name, fileName, "⛔");

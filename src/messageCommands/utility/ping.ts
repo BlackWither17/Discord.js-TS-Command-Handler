@@ -1,5 +1,4 @@
 import type { MessageCommand } from "../../types/command.js";
-import {ChannelType} from "discord.js";
 
 const command: MessageCommand = {
     name: "ping",

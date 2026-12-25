@@ -1,5 +1,5 @@
 import type { Command } from "../../types/command.js";
-import {ApplicationIntegrationType, InteractionContextType} from "discord.js";
+import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
 
 const command: Command = {
     name: "ping",

@@ -2,6 +2,7 @@ import { Client, Collection, GatewayIntentBits, Partials } from "discord.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import logger from "./shared/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,19 +37,15 @@ export default client;
 
 (async () => {
     const handlersDir = path.join(__dirname, "handlers");
-    const files = fs
-        .readdirSync(handlersDir)
-        .filter((f) => /\.(ts|js)$/.test(f) && !f.endsWith(".d.ts"));
+    const files = fs.readdirSync(handlersDir).filter((f) => /\.(ts|js)$/.test(f) && !f.endsWith(".d.ts"));
 
     for (const file of files) {
-        const { default: handlerFn } = await import(
-            pathToFileURL(path.join(handlersDir, file)).href
-            );
+        const { default: handlerFn } = await import(pathToFileURL(path.join(handlersDir, file)).href);
         await handlerFn(client);
     }
 
     await client.login(process.env.DISCORD_TOKEN);
 })().catch((err) => {
-    console.error(err);
+    logger.error("The bot could not start:", err);
     process.exit(1);
 });

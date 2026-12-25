@@ -9,9 +9,9 @@ const logger = {
     error: (...args: unknown[]) => console.error(timestamp(), chalk.red("ERROR:"), ...args),
     success: (...args: unknown[]) => console.log(timestamp(), chalk.green("SUCCESS:"), ...args),
     debug: (...args: unknown[]) => {
-      if (process.env.DEBUG) {
-          console.debug(timestamp(), chalk.cyanBright("DEBUG:"), ...args)
-      }
+        if (process.env.DEBUG) {
+            console.debug(timestamp(), chalk.cyanBright("DEBUG:"), ...args);
+        }
     },
     log: (...args: unknown[]) => console.log(...args),
 };

@@ -25,7 +25,9 @@ export default async (client: Client) => {
     const loadFile = async (category: string, filePath: string) => {
         const fileName = path.parse(filePath).name;
         try {
-            const { default: menuActionItem } = (await import(pathToFileURL(filePath).href)) as { default?: MenuActionItem };
+            const { default: menuActionItem } = (await import(pathToFileURL(filePath).href)) as {
+                default?: MenuActionItem;
+            };
 
             if (!menuActionItem?.id || typeof menuActionItem.execute !== "function") {
                 table.addRow(category, fileName, "⛔");

@@ -18,9 +18,7 @@ export default async (client: Client) => {
         return;
     }
 
-    const table = new AsciiTable3("Buttons")
-        .setHeading("Category", "Button", "Stat")
-        .setAlign(3, AlignmentEnum.CENTER);
+    const table = new AsciiTable3("Buttons").setHeading("Category", "Button", "Stat").setAlign(3, AlignmentEnum.CENTER);
 
     const loadFile = async (category: string, filePath: string) => {
         const fileName = path.parse(filePath).name;

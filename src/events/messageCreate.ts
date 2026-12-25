@@ -7,8 +7,7 @@ import logger from "../shared/logger.js";
 const DEFAULT_ALLOWED_CHANNELS = [ChannelType.GuildText];
 const cooldowns = new Collection<string, number>();
 
-const permNames = (perms: PermissionResolvable[]) =>
-    new PermissionsBitField(perms).toArray().join(", ");
+const permNames = (perms: PermissionResolvable[]) => new PermissionsBitField(perms).toArray().join(", ");
 
 client.on(Events.MessageCreate, async (message) => {
     if (message.author.bot) return;
@@ -20,8 +19,7 @@ client.on(Events.MessageCreate, async (message) => {
     const cmd = args.shift()?.toLowerCase();
     if (!cmd) return;
 
-    const command =
-        client.messageCommands.get(cmd) ?? client.messageCommands.get(client.aliases.get(cmd) ?? "");
+    const command = client.messageCommands.get(cmd) ?? client.messageCommands.get(client.aliases.get(cmd) ?? "");
     if (!command) return;
 
     const allowedChannels = command.allowedChannelTypes ?? DEFAULT_ALLOWED_CHANNELS;

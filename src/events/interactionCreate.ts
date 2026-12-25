@@ -15,8 +15,7 @@ import type { ComponentHandler } from "../types/command.js";
 
 const cooldowns = new Collection<string, number>();
 
-const permNames = (perms: PermissionResolvable[]) =>
-    new PermissionsBitField(perms).toArray().join(", ");
+const permNames = (perms: PermissionResolvable[]) => new PermissionsBitField(perms).toArray().join(", ");
 
 const replyError = async (interaction: RepliableInteraction, description: string) => {
     const payload: InteractionReplyOptions = {

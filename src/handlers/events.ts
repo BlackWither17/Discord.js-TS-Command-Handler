@@ -9,13 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const eventsDir = path.join(__dirname, "..", "events");
 
 export default async () => {
-    const table = new AsciiTable3("Events")
-        .setHeading("Event", "Stat")
-        .setAlign(2, AlignmentEnum.CENTER);
+    const table = new AsciiTable3("Events").setHeading("Event", "Stat").setAlign(2, AlignmentEnum.CENTER);
 
-    const files = fs
-        .readdirSync(eventsDir)
-        .filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith(".d.ts"));
+    const files = fs.readdirSync(eventsDir).filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith(".d.ts"));
 
     for (const file of files) {
         const name = path.parse(file).name;
