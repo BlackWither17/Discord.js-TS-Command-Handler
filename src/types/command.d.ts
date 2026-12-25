@@ -8,6 +8,7 @@ import type {
     Client,
     InteractionContextType,
     LocalizationMap,
+    MenuActionItemInteraction,
     Message,
     ModalSubmitInteraction,
     PermissionResolvable,
@@ -60,7 +61,7 @@ export interface RegisteredCommand {
 }
 
 /**
- * Shared by buttons, select menus and modals. `id` matches the customId, or the part before
+ * Shared by buttons, select menus, modals and menu action items. `id` matches the customId, or the part before
  * the first ":" so dynamic ids like "confirm:123" reach the "confirm" handler.
  */
 export interface ComponentHandler {
@@ -73,6 +74,11 @@ export interface ComponentHandler {
 /** A select menu handler for all menu types. Narrow with e.g. `interaction.isStringSelectMenu()`. */
 export interface SelectMenu extends ComponentHandler {
     execute: (client: Client, interaction: AnySelectMenuInteraction) => Promise<void> | void;
+}
+
+/** A clickable item inside an overflow menu. The overflow menu itself has no customId. */
+export interface MenuActionItem extends ComponentHandler {
+    execute: (client: Client, interaction: MenuActionItemInteraction) => Promise<void> | void;
 }
 
 export interface Modal extends ComponentHandler {

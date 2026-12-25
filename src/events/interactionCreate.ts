@@ -3,6 +3,7 @@ import type {
     AnySelectMenuInteraction,
     ButtonInteraction,
     InteractionReplyOptions,
+    MenuActionItemInteraction,
     ModalSubmitInteraction,
     PermissionResolvable,
     RepliableInteraction,
@@ -45,11 +46,11 @@ const checkCooldown = (key: string, cooldown?: number): string | null => {
 const findComponent = <T extends ComponentHandler>(handlers: Collection<string, T>, customId: string) =>
     handlers.get(customId) ?? handlers.get(customId.split(":")[0]);
 
-/** Runs the cooldown and permission checks shared by buttons, select menus and modals, then the handler. */
+/** Runs the cooldown and permission checks shared by all component handlers, then the handler. */
 const runComponent = async (
-    type: "button" | "select menu" | "modal",
+    type: "button" | "select menu" | "modal" | "menu action item",
     component: ComponentHandler,
-    interaction: ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction,
+    interaction: ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction | MenuActionItemInteraction,
     execute: () => Promise<void> | void,
 ) => {
     const cooldownText = checkCooldown(`${type}:${component.id}:${interaction.user.id}`, component.cooldown);
@@ -94,6 +95,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
     if (interaction.isAnySelectMenu()) {
         const menu = findComponent(client.selectMenus, interaction.customId);
         if (menu) await runComponent("select menu", menu, interaction, () => menu.execute(client, interaction));
+        return;
+    }
+    if (interaction.isMenuActionItem()) {
+        const item = findComponent(client.menuActionItems, interaction.customId);
+        if (item) await runComponent("menu action item", item, interaction, () => item.execute(client, interaction));
         return;
     }
     if (interaction.isModalSubmit()) {

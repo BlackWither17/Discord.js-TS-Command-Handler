@@ -29,6 +29,7 @@ client.registeredCommands = new Collection();
 client.buttons = new Collection();
 client.selectMenus = new Collection();
 client.modals = new Collection();
+client.menuActionItems = new Collection();
 client.prefix = process.env.PREFIX || "!";
 
 export default client;
