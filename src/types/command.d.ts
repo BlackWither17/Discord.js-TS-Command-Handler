@@ -1,4 +1,5 @@
 import type {
+    AnySelectMenuInteraction,
     ApplicationCommandOptionData,
     ApplicationIntegrationType,
     ButtonInteraction,
@@ -8,6 +9,7 @@ import type {
     InteractionContextType,
     LocalizationMap,
     Message,
+    ModalSubmitInteraction,
     PermissionResolvable,
 } from "discord.js";
 
@@ -58,13 +60,25 @@ export interface RegisteredCommand {
 }
 
 /**
- * A button handler. `id` matches the button's customId, or the part before the first ":"
- * so dynamic ids like "confirm:123" reach the "confirm" button.
+ * Shared by buttons, select menus and modals. `id` matches the customId, or the part before
+ * the first ":" so dynamic ids like "confirm:123" reach the "confirm" handler.
  */
-export interface Button {
+export interface ComponentHandler {
     id: string;
     cooldown?: number; // in ms
     memberPerms?: PermissionResolvable[];
     botPerms?: PermissionResolvable[];
+}
+
+/** A select menu handler for all menu types. Narrow with e.g. `interaction.isStringSelectMenu()`. */
+export interface SelectMenu extends ComponentHandler {
+    execute: (client: Client, interaction: AnySelectMenuInteraction) => Promise<void> | void;
+}
+
+export interface Modal extends ComponentHandler {
+    execute: (client: Client, interaction: ModalSubmitInteraction) => Promise<void> | void;
+}
+
+export interface Button extends ComponentHandler {
     execute: (client: Client, interaction: ButtonInteraction) => Promise<void> | void;
 }

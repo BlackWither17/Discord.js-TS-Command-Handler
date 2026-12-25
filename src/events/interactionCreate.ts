@@ -1,13 +1,16 @@
 import { Collection, EmbedBuilder, Events, MessageFlags, PermissionsBitField } from "discord.js";
 import type {
+    AnySelectMenuInteraction,
     ButtonInteraction,
     InteractionReplyOptions,
+    ModalSubmitInteraction,
     PermissionResolvable,
     RepliableInteraction,
 } from "discord.js";
 import ms from "ms";
 import client from "../index.js";
 import logger from "../shared/logger.js";
+import type { ComponentHandler } from "../types/command.js";
 
 const cooldowns = new Collection<string, number>();
 
@@ -38,43 +41,66 @@ const checkCooldown = (key: string, cooldown?: number): string | null => {
     return null;
 };
 
-const handleButton = async (interaction: ButtonInteraction) => {
-    // Exact customId first, then the part before ":" for dynamic ids like "confirm:123".
-    const button =
-        client.buttons.get(interaction.customId) ?? client.buttons.get(interaction.customId.split(":")[0]);
-    // Unknown ids may belong to collectors, so leave them alone.
-    if (!button) return;
+/** Exact customId first, then the part before ":" for dynamic ids like "confirm:123". */
+const findComponent = <T extends ComponentHandler>(handlers: Collection<string, T>, customId: string) =>
+    handlers.get(customId) ?? handlers.get(customId.split(":")[0]);
 
-    const cooldownText = checkCooldown(`button:${button.id}:${interaction.user.id}`, button.cooldown);
+/** Runs the cooldown and permission checks shared by buttons, select menus and modals, then the handler. */
+const runComponent = async (
+    type: "button" | "select menu" | "modal",
+    component: ComponentHandler,
+    interaction: ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction,
+    execute: () => Promise<void> | void,
+) => {
+    const cooldownText = checkCooldown(`${type}:${component.id}:${interaction.user.id}`, component.cooldown);
     if (cooldownText) {
         await interaction.reply({ content: cooldownText, flags: MessageFlags.Ephemeral });
         return;
     }
-    if (interaction.inGuild() && button.botPerms?.length && !interaction.appPermissions.has(button.botPerms)) {
+    if (interaction.inGuild() && component.botPerms?.length && !interaction.appPermissions.has(component.botPerms)) {
         await replyError(
             interaction,
-            `🚫 ${interaction.user}, I miss the \`${permNames(button.botPerms)}\` permission!`,
+            `🚫 ${interaction.user}, I miss the \`${permNames(component.botPerms)}\` permission!`,
         );
         return;
     }
-    if (interaction.inGuild() && button.memberPerms?.length && !interaction.memberPermissions.has(button.memberPerms)) {
+    if (
+        interaction.inGuild() &&
+        component.memberPerms?.length &&
+        !interaction.memberPermissions.has(component.memberPerms)
+    ) {
         await replyError(
             interaction,
-            `🚫 ${interaction.user}, You miss the \`${permNames(button.memberPerms)}\` permission!`,
+            `🚫 ${interaction.user}, You miss the \`${permNames(component.memberPerms)}\` permission!`,
         );
         return;
     }
 
     try {
-        await button.execute(client, interaction);
+        await execute();
     } catch (err) {
-        logger.error(`Button ${button.id} has an error:`, err);
-        await replyError(interaction, "❌ An error appeared while handling this button.").catch(() => {});
+        logger.error(`The ${type} ${component.id} has an error:`, err);
+        await replyError(interaction, `❌ An error appeared while handling this ${type}.`).catch(() => {});
     }
 };
 
 client.on(Events.InteractionCreate, async (interaction) => {
-    if (interaction.isButton()) return handleButton(interaction);
+    // Unknown component ids may belong to collectors, so leave them alone.
+    if (interaction.isButton()) {
+        const button = findComponent(client.buttons, interaction.customId);
+        if (button) await runComponent("button", button, interaction, () => button.execute(client, interaction));
+        return;
+    }
+    if (interaction.isAnySelectMenu()) {
+        const menu = findComponent(client.selectMenus, interaction.customId);
+        if (menu) await runComponent("select menu", menu, interaction, () => menu.execute(client, interaction));
+        return;
+    }
+    if (interaction.isModalSubmit()) {
+        const modal = findComponent(client.modals, interaction.customId);
+        if (modal) await runComponent("modal", modal, interaction, () => modal.execute(client, interaction));
+        return;
+    }
     if (!interaction.isChatInputCommand()) return;
 
     const command = client.commands.get(interaction.commandName);
